@@ -32,19 +32,42 @@ Windows 桌面应用，用于批量处理 **PE 资源**（`.exe` / `.dll` / `.dl
 
 ## 快速开始
 
-### 构建
+### 解决方案入口（`ResourceTranslator.slnx`）
 
-在仓库根目录执行（当前仓库以 `AutoTranslator.csproj` 为主入口，无独立 `.sln`）：
+仓库根目录的 **`ResourceTranslator.slnx`** 为解决方案文件，包含 **AutoTranslator** 与 `src/` 下三个类库。推荐在仓库根一次性构建：
+
+```bash
+dotnet build ResourceTranslator.slnx -c Release
+```
+
+若只需主程序，也可直接构建工程文件：
 
 ```bash
 dotnet build AutoTranslator/AutoTranslator.csproj -c Release
 ```
 
-输出一般在：`AutoTranslator\bin\Release\net8.0-windows\`
+主程序输出一般在：`AutoTranslator\bin\Release\net8.0-windows\`
 
-### 运行
+### VS Code（`.vscode/`）
 
-1. 启动生成的 `AutoTranslator.exe`。  
+| 文件 | 作用 |
+|------|------|
+| `launch.json` | C# 调试：预执行 `build` 任务后启动 `AutoTranslator.dll` |
+| `tasks.json` | `build`、`publish`、`watch`（均指向 `AutoTranslator/AutoTranslator.csproj`） |
+
+在 VS Code 中可用 **Run and Debug**（或 **F5**，视快捷键绑定）配合上述配置调试。
+
+### 应用图标小工具（`tools/GenerateAppIcon/`）
+
+独立控制台项目（**未**纳入 `ResourceTranslator.slnx`）：读取 `AutoTranslator/Assets/logo.jpg`，居中裁切为方形、圆角渲染，合并为多尺寸（256 / 48 / 32 / 16）后写入 **`AutoTranslator/Assets/app.ico`**。更换 Logo 后在仓库根执行：
+
+```bash
+dotnet run --project tools/GenerateAppIcon/GenerateAppIcon.csproj
+```
+
+### 运行主程序
+
+1. 启动生成的 `AutoTranslator.exe`（或按上一节在 IDE 中调试）。  
 2. 配置 **Resource Hacker** 路径与 **翻译提供商**（云 API 或 LM Studio）。  
 3. 选择待处理文件并开始任务；需要时可用 `.bak_*` 恢复原始文件。
 
@@ -53,11 +76,14 @@ dotnet build AutoTranslator/AutoTranslator.csproj -c Release
 ## 项目结构
 
 ```
+ResourceTranslator.slnx               # 解决方案入口（WPF + 三个类库）
 AutoTranslator/AutoTranslator.csproj    # WPF 客户端（.NET 8 Windows）
 src/
 ├── ResourceTranslator.Core/          # 模型、编排、RC 解析与翻译管线
 ├── ResourceTranslator.RH/            # Resource Hacker CLI 封装
 └── ResourceTranslator.Translators/   # 各翻译实现 + 工厂
+tools/GenerateAppIcon/                # 从 logo.jpg 生成 app.ico（独立项目）
+.vscode/                              # VS Code 调试与 dotnet 任务
 ```
 
 ### 分层职责（简要）
@@ -102,7 +128,7 @@ flowchart TB
 
 1. **extract**：RH 导出 `extracted_<mask>_<idx>.rc`。  
 2. **读入**：`TextEncodingUtil.ReadAllTextWithAutoEncoding`。  
-3. **翻译**：`RcTranslator.TranslateRcAsync` 扫描双引号字面量，按转义切分可译段，过滤后去重、按 `TranslationBatchSize`（默认 30）批量调用 `ITranslateBatchAsync`，再 `EscapeRcStringInner` 写回。  
+3. **翻译**：`RcTranslator.TranslateRcAsync` 扫描双引号字面量，按转义切分可译段，过滤后去重、按 `TranslationBatchSize`（默认 30）批量调用 `ITranslator.TranslateBatchAsync`，再 `EscapeRcStringInner` 写回。  
 4. **compile**：译文 `.rc` → `.res`。  
 5. **addoverwrite**：写回二进制；中间文件可用 `原名_zh.ext.tmp_<mask>_<idx>`，最后一轮得到 `原名_zh.ext`。非首轮会清理上一轮临时文件，**不删除用户原始输入**。  
 
@@ -144,6 +170,8 @@ flowchart TB
 | RH 命令行 | `src/ResourceTranslator.RH/ResourceHackerCli.cs` |
 | UI 与任务启动 | `AutoTranslator/MainViewModel.cs` |
 | 设置 | `AutoTranslator/UserSettingsStore.cs`、`UserSettings.cs` |
+| 图标生成 | `tools/GenerateAppIcon/Program.cs` |
+| VS Code 调试与任务 | `.vscode/launch.json`、`.vscode/tasks.json` |
 
 ---
 
