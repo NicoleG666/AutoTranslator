@@ -1,22 +1,24 @@
-# Build outputs
+# Build
 [Bb]in/
 [Oo]bj/
 [Dd]ebug/
 [Rr]elease/
-x64/
-x86/
-
-# Visual Studio / VS Code / Rider
-.vs/
 *.user
-*.userosscache
 *.suo
-*.rsuser
+*.userosscache
+*.sln.docstates
 
-# Logs (app writes next to exe when run from output dir)
+# Logs (runtime)
 logs/
-# One-off archive when migrating from ResourceTranslatorApp output layout
-AutoTranslator_session_history.log
+*.log
+
+# NuGet
+*.nupkg
+**/packages/
+
+# IDE
+.vs/
+.idea/
 
 # OS
 Thumbs.db

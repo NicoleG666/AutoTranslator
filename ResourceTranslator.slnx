@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/ResourceTranslator.Core/ResourceTranslator.Core.csproj" />
-    <Project Path="src/ResourceTranslator.RH/ResourceTranslator.RH.csproj" />
-    <Project Path="src/ResourceTranslator.Translators/ResourceTranslator.Translators.csproj" />
-  </Folder>
-  <Project Path="AutoTranslator/AutoTranslator.csproj" />
-</Solution>
